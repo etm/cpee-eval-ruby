@@ -2,7 +2,7 @@ Gem::Specification.new do |s|
   s.name             = "cpee-eval-ruby"
   s.version          = "1.0.14"
   s.platform         = Gem::Platform::RUBY
-  s.license          = "LGPL-3.0-or-later"
+  s.license          = "GPL-3.0-or-later"
   s.summary          = "Ruby eval for the cloud process execution engine (cpee.org)"
 
   s.description      = "see http://cpee.org"
