@@ -21,13 +21,13 @@ require 'cpee-eval-ruby/implementation'
 
 options = {
   :host => 'localhost',
+  :bind => '127.0.0.1',
   :port => 9302,
   :secure => false
 }
 
 Riddl::Server.new(CPEE::EvalRuby::SERVER, options) do
   accessible_description true
-  cross_site_xhr true
 
   use CPEE::EvalRuby::implementation(@riddl_opts)
 end.loop!

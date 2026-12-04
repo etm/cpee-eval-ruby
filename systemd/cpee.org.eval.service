@@ -1,0 +1,52 @@
+[Unit]
+Description=CPEE eval (sandboxed)
+
+[Service]
+User=eval
+WorkingDirectory=/home/eval/run/eval
+Environment=LANG=C.UTF-8
+RuntimeDirectory=eval
+ExecStart=/usr/bin/ruby-mri eval-ruby -v -o pidfile=../../../../run/eval/pid start
+Restart=always
+RestartSec=1
+
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/eval/run/eval
+BindReadOnlyPaths=/home/eval/.local/share/gem
+ProtectSystem=strict
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateIPC=yes
+PrivateNetwork=yes
+NoExecPaths=/
+ExecPaths=/usr/bin/ruby-mri /usr/lib /usr/lib64
+ExecPaths=/home/eval/.local/share/gem
+
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+ProtectProc=invisible
+ProcSubset=pid
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+UMask=0077
+
+MemoryMax=1G
+MemorySwapMax=0
+TasksMax=64
+CPUQuota=200%
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+[Unit]
+Requires=cpee.org.eval.service
+After=cpee.org.eval.service
+JoinsNamespaceOf=cpee.org.eval.service
+
+[Service]
+DynamicUser=yes
+PrivateNetwork=yes
+ExecStart=/usr/lib/systemd/systemd-socket-proxyd 127.0.0.1:9302
