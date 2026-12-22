@@ -34,10 +34,10 @@ module CPEE
     SERVER = File.expand_path(File.join(__dir__,'implementation.xml'))
 
     class DoIt < Riddl::Implementation #{{{
-      def exec(__struct,__code,result=nil,headers=nil)
+      def exec(__struct,__code,__timeout,result=nil,headers=nil)
         __ret = {}
         __cat = catch WEEL::Signal::Again do
-          Timeout.timeout(7) do
+          Timeout.timeout(__timeout) do
             __ret[:res] = JSON::generate(__struct.instance_eval(__code))
           end
           WEEL::Signal::Proceed
@@ -47,7 +47,7 @@ module CPEE
         end
       rescue Timeout::Error
         __ret[:signal] = 'Signal::Error'
-        __ret[:signal_text] = 'Your code took longer than 7 seconds'
+        __ret[:signal_text] = "Your code took longer than #{__timeout} seconds"
       rescue WEEL::Signal::Again
         __ret[:signal] = 'Signal::Again'
       rescue  WEEL::Signal::Error => err
@@ -67,6 +67,7 @@ module CPEE
 
       def response
         mode = @a[0]
+        timeout = @a[1][:timeout].to_f # maximum, a request can only shorten it
         code = @p.shift.value
         dataelements = JSON::parse(@p.shift.value.read)
         local = nil
@@ -77,6 +78,10 @@ module CPEE
         status = WEEL::Status.new(status['id'],status['message']) if status
         call_result = JSON::parse(@p.shift.value.read) if @p.any? && @p[0].name == 'call_result'
         call_headers = JSON::parse(@p.shift.value.read) if @p.any? && @p[0].name == 'call_headers'
+        if @p.any? && @p[0].name == 'timeout'
+          t = @p.shift.value.to_f
+          timeout = t if t > 0 && t < timeout # 0 would mean no timeout at all
+        end
 
         local = local[0] if local && local.is_a?(Array)
 
@@ -91,7 +96,7 @@ module CPEE
 
         if status || call_result || call_headers
           struct = WEEL::ManipulateStructure.new(dataelements,endpoints,status,local,additional)
-          execresult = exec struct, code, CPEE::EvalRuby::Translation::simplify_structurized_result(call_result), call_headers
+          execresult = exec struct, code, timeout, CPEE::EvalRuby::Translation::simplify_structurized_result(call_result), call_headers
 
           send = []
           send << Riddl::Parameter::Complex.new('result','application/json',execresult[:res] || '')
@@ -122,7 +127,7 @@ module CPEE
           send
         else
           struct = WEEL::ReadStructure.new(dataelements,endpoints,local,additional)
-          execresult = exec struct, code
+          execresult = exec struct, code, timeout
           send = []
           send << Riddl::Parameter::Complex.new('result','application/json',execresult[:res] || '')
           if execresult[:signal]
@@ -141,13 +146,14 @@ module CPEE
     end #}}}
 
     def self::implementation(opts)
+      opts[:timeout] ||= 7 # seconds, maximum for evaluating code (eval-ruby.conf)
       Proc.new do
         on resource do
           on resource 'exec' do
-            run DoIt, :small if put 'exec'
+            run DoIt, :small, opts if put 'exec'
           end
           on resource 'exec-full' do
-            run DoIt, :full if put 'exec'
+            run DoIt, :full, opts if put 'exec'
           end
           on resource 'structurize' do
             run Structurize if put

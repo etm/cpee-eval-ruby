@@ -25,4 +25,8 @@ or many of the following yaml keys:
 ```yaml
  :port: 9302
  :bind: 127.0.0.1
+ :timeout: 7
 ```
+
+:timeout is the maximum time in seconds (float) for evaluating code. A request
+can only shorten it, with the optional parameter timeout.

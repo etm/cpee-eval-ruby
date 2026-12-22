@@ -32,6 +32,9 @@
       <parameter name="call_result" mimetype="application/json"/>
       <parameter name="call_headers" mimetype="application/json"/>
     </optional>
+    <optional>
+      <parameter name="timeout" type="float"/> <!-- seconds, can only shorten the configured maximum -->
+    </optional>
   </message>
 
   <message name="res">
